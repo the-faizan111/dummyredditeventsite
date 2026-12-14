@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reddit Pixel Test</title>
+
+  <!-- Reddit Pixel -->
+  <script>
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js?pixel_id=t2_bgxkev5m9";t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','t2_bgxkev5m9');rdt('track', 'PageVisit');
+  </script>
+  <!-- End Reddit Pixel -->
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f6f5f2;
+      color: #22201f;
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+    main { max-width: 54rem; margin: 2.5rem auto; padding: 0 1rem; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
+    p { margin: .75rem 0; }
+    section {
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+      border: 1px solid #dfdbd6;
+      border-radius: .75rem;
+      background: #fff;
+    }
+    .events {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      gap: .65rem;
+    }
+    button {
+      padding: .7rem .85rem;
+      border: 1px solid #d3cec9;
+      border-radius: .5rem;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    button:hover { background: #fff2ec; border-color: #a82c06; }
+    button:focus-visible { outline: 3px solid #a82c06; outline-offset: 2px; }
+    button code { display: block; color: #7e2a12; font-weight: 400; }
+    #event-log { margin: .75rem 0 0; padding-left: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Reddit Pixel Test</h1>
+      <p>Pixel ID <code>t2_bgxkev5m9</code></p>
+      <p>This dummy page uses sample actions and sends events to the configured Reddit Pixel. A test purchase uses a sample value of $19.99 USD.</p>
+    </header>
+
+    <section aria-labelledby="events-title">
+      <h2 id="events-title">Trigger an event</h2>
+      <p>Reload the page to trigger <code>PageVisit</code> again.</p>
+      <div id="events" class="events">
+        <button type="button" data-event="ViewContent">View demo product <code>ViewContent</code></button>
+        <button type="button" data-event="Search">Search demo catalog <code>Search</code></button>
+        <button type="button" data-event="AddToCart">Add to cart <code>AddToCart</code></button>
+        <button type="button" data-event="AddToWishlist">Add to wishlist <code>AddToWishlist</code></button>
+        <button type="button" data-event="Purchase">Simulate purchase <code>Purchase</code></button>
+        <button type="button" data-event="Lead">Simulate lead <code>Lead</code></button>
+        <button type="button" data-event="SignUp">Simulate signup <code>SignUp</code></button>
+      </div>
+    </section>
+
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">Local event log</h2>
+      <p>Check Reddit Pixel Helper or Events Manager to verify delivery.</p>
+      <ol id="event-log" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <script>
+    const eventLog = document.getElementById('event-log');
+
+    function logAttempt(eventName) {
+      const entry = document.createElement('li');
+      entry.textContent = new Date().toLocaleTimeString() + ' - ' + eventName + ' triggered';
+      eventLog.prepend(entry);
+    }
+
+    logAttempt('PageVisit');
+
+    document.querySelectorAll('#events button').forEach(button => {
+      button.addEventListener('click', () => {
+        const eventName = button.dataset.event;
+        if (eventName === 'Purchase') {
+          rdt('track', eventName, { itemCount: 1, value: 19.99, currency: 'USD' });
+        } else {
+          rdt('track', eventName);
+        }
+        logAttempt(eventName);
+      });
+    });
+  </script>
+</body>
+</html>
